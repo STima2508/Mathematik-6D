@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oberflächen-Werkstatt</title>
+<meta name="claude:search" content="Eine Lern-App für die 6. Klasse zum Oberflächeninhalt von Würfel und Quader. Die Kinder verändern Kantenlängen, sehen den Körper und sein farbiges Netz und rechnen den Oberflächeninhalt selbst aus. Im Übungsmodus lösen sie Aufgaben in drei Stufen mit Rückmeldung zu typischen Fehlern.">
+<style>
+/* VOICE: freundlich, klar, für 11-Jährige – wie eine Bastelwerkstatt
+   IDEA: ein Bastelbogen: Körper und sein ausgeschnittenes Netz nebeneinander
+   PICTURE: drehbarer Quader + farbiges Netz, Farben = Flächenpaare
+   COLOUR and TYPE: weiß/Kraftpapier-Hintergrund, Blau/Orange/Grün für die Paare; Fredoka + Nunito
+   LAYOUT: Tabs oben, Bild groß, Regler und Rechnung darunter; auf dem Handy gestapelt */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#17140f);--card:light-dark(#ffffff,#24201a);--ink:light-dark(#1d2430,#f1ece2);--soft:light-dark(#5b6472,#b9b1a3);--line:light-dark(#e2d9c8,#3a3328);
+--blue:#3D7BE0;--blueL:light-dark(#d9e6fb,#1f3354);--orange:#E58A1F;--orangeL:light-dark(#fde6cb,#4a3112);--green:#3E9B4F;--greenL:light-dark(#d6efd9,#1c3a22);--red:#d0452f;--ok:#2e8b3e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px max(4vw,16px) 0;max-width:1180px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,42px)}header p{margin:4px 0 0;color:var(--soft)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px}
+.tabs button{border:0;background:none;color:var(--ink);padding:10px 20px;border-radius:999px;min-height:44px;cursor:pointer;font-weight:800}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+</style>
+<header>
+  <div><h1>Oberflächen-Werkstatt</h1><p>Würfel und Quader – aus wie vielen Flächen besteht die Oberfläche?</p></div>
+  <div class="tabs" role="tablist"><button id="tE" role="tab" aria-selected="true">Entdecken</button><button id="tU" role="tab" aria-selected="false">Üben</button></div>
+</header>
+
+<style>
+main{max-width:1180px;margin:auto;padding:18px max(4vw,16px) 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:14px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 18px;min-height:44px;font-weight:800;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.stage{height:300px;perspective:900px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.box{position:relative;transform-style:preserve-3d;transition:transform .05s}
+.f{position:absolute;left:50%;top:50%;border:2px solid rgba(0,0,0,.35);display:grid;place-items:center;font-weight:800;font-size:13px;color:#1d2430;backface-visibility:visible}
+.hint{color:var(--soft);font-size:14px;margin:4px 0 0;text-align:center}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.5em;align-items:center;gap:10px;margin:10px 0}
+.sl label{font-weight:800}.sl output{font-weight:800;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--ink)}
+.net{width:100%;height:340px;display:block}
+.net rect{cursor:pointer;transition:opacity .2s}
+.calc{display:grid;gap:8px;margin-top:12px}
+.row{display:grid;grid-template-columns:1.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px}
+.dot{width:1.1em;height:1.1em;border-radius:4px}
+.row b{white-space:nowrap}
+.sum{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(24px,3.4vw,34px);margin-top:6px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:48px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--ink)}
+.hidden{filter:blur(7px);user-select:none}
+</style>
+<main>
+<section id="vE">
+  <div class="grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <h2 style="font-size:24px">Der Körper</h2>
+        <div class="seg"><button id="mW" class="on">Würfel</button><button id="mQ">Quader</button></div>
+      </div>
+      <div class="stage" id="stage"><div class="box" id="box"></div></div>
+      <p class="hint">Zum Drehen über den Körper wischen.</p>
+      <div class="sl"><label for="ra">Länge a</label><input id="ra" type="range" min="1" max="10" step="0.5" value="4"><output id="oa"></output></div>
+      <div class="sl" id="sb"><label for="rb">Breite b</label><input id="rb" type="range" min="1" max="10" step="0.5" value="3"><output id="ob"></output></div>
+      <div class="sl" id="sc"><label for="rc">Höhe c</label><input id="rc" type="range" min="1" max="10" step="0.5" value="2"><output id="oc"></output></div>
+    </div>
+    <div class="card">
+      <h2 style="font-size:24px">Das Netz</h2>
+      <p class="hint" style="text-align:left">Tippe auf eine Fläche: Ihre Partnerfläche leuchtet mit. Gleiche Farbe = gleich groß.</p>
+      <svg class="net" id="net" role="img" aria-label="Netz des Körpers"></svg>
+      <div class="calc" id="calc"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center">
+        <button class="btn" id="reveal">Rechnung aufdecken</button><span class="hint" style="margin:0">Rechne zuerst selbst im Heft!</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#vU{display:none}
+.lv{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.lv button{border:2px solid var(--ink);background:none;color:var(--ink);border-radius:14px;padding:8px 16px;min-height:44px;font-weight:800;cursor:pointer}
+.lv button.on{background:var(--ink);color:var(--bg)}.lv button:disabled{opacity:.4;cursor:not-allowed}
+.task{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:700px){.task{grid-template-columns:minmax(0,1fr)}}
+.q{font-size:20px}.q .big{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(24px,3.5vw,32px);display:block;margin:6px 0}
+.ans{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ans input{width:9em;font-size:22px;padding:10px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);min-height:48px}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-weight:700;display:none}
+.fb.ok{display:block;background:var(--greenL);color:var(--ink)}.fb.no{display:block;background:light-dark(#fde2dd,#4a1f18)}
+.prog{display:flex;gap:6px;margin:14px 0 4px;flex-wrap:wrap}.prog span{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:14px;font-weight:800}
+.prog .g{background:var(--ok);border-color:var(--ok);color:#fff}.prog .r{background:var(--red);border-color:var(--red);color:#fff}
+.tnet{width:100%;height:240px}
+</style>
+<section id="vU">
+  <div class="card">
+    <div class="lv" id="lv"></div>
+    <div class="task">
+      <div>
+        <div class="q" id="q"></div>
+        <form class="ans" id="form"><label for="inp" style="font-weight:800">O =</label><input id="inp" inputmode="decimal" autocomplete="off"><span id="unit" style="font-weight:800"></span><button class="btn">Prüfen</button><button type="button" class="btn ghost" id="next">Nächste Aufgabe</button></form>
+        <div class="fb" id="fb"></div>
+        <div class="prog" id="prog"></div>
+        <p class="hint" style="text-align:left" id="pt"></p>
+      </div>
+      <svg class="tnet" id="tnet" role="img" aria-label="Netz zur Aufgabe"></svg>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=x=>(Math.round(x*1000)/1000).toLocaleString('de-DE');
+const C={g:['var(--blue)','var(--blueL)','Grund- und Deckfläche'],v:['var(--orange)','var(--orangeL)','Vorder- und Rückseite'],s:['var(--green)','var(--greenL)','Seitenflächen']};
+let cube=true,a=4,b=3,c=2,shown=false,hi=null,rx=-22,ry=-32;
+function dims(){return cube?[a,a,a]:[a,b,c];}
+function faces(A,B,Cc){// net layout: middle row side,front,side,back; top/bottom above front
+  return [{k:'s',x:0,y:B,w:B,h:Cc},{k:'v',x:B,y:B,w:A,h:Cc},{k:'s',x:B+A,y:B,w:B,h:Cc},{k:'v',x:2*B+A,y:B,w:A,h:Cc},{k:'g',x:B,y:0,w:A,h:B},{k:'g',x:B,y:B+Cc,w:A,h:B}];}
+function drawNet(svg,A,B,Cc,u,interactive){
+  const W=2*A+2*B,H=Cc+2*B,pad=1.1;svg.setAttribute('viewBox',`${-pad} ${-pad} ${W+2*pad} ${H+2*pad}`);
+  const fs=faces(A,B,Cc);let h='';
+  fs.forEach((f,i)=>{const col=C[f.k];const dim=hi&&hi!==f.k?.25:1;
+    h+=`<rect data-k="${f.k}" x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" fill="${col[1]}" stroke="${col[0]}" stroke-width="${Math.max(W,H)/90}" opacity="${dim}"/>`;});
+  const t=Math.max(W,H)/24;const lab=(x,y,s)=>`<text x="${x}" y="${y}" font-size="${t}" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="currentColor">${s}</text>`;
+  h+=lab(B+A/2,-pad/2,`${fmt(A)} ${u}`)+lab(B+A+B/2,B+Cc+pad/2.2,`${fmt(B)} ${u}`)+`<text x="${-pad/2}" y="${B+Cc/2}" font-size="${t}" font-weight="800" text-anchor="middle" dominant-baseline="middle" fill="currentColor" transform="rotate(-90 ${-pad/2} ${B+Cc/2})">${fmt(Cc)} ${u}</text>`;
+  svg.innerHTML=h;
+  if(interactive)svg.querySelectorAll('rect').forEach(r=>r.addEventListener('click',()=>{hi=hi===r.dataset.k?null:r.dataset.k;render();}));
+}
+function drawBox(){const [A,B,Cc]=dims();const s=Math.min(190/Math.max(A,B,Cc),34);const X=A*s,Y=Cc*s,Z=B*s;
+  const f=(w,h,tr,k)=>`<div class="f" style="width:${w}px;height:${h}px;margin:${-h/2}px 0 0 ${-w/2}px;background:${C[k][1]};border-color:${C[k][0]};transform:${tr};opacity:.93"></div>`;
+  $('box').innerHTML=f(X,Y,`translateZ(${Z/2}px)`,'v')+f(X,Y,`rotateY(180deg) translateZ(${Z/2}px)`,'v')+f(Z,Y,`rotateY(90deg) translateZ(${X/2}px)`,'s')+f(Z,Y,`rotateY(-90deg) translateZ(${X/2}px)`,'s')+f(X,Z,`rotateX(90deg) translateZ(${Y/2}px)`,'g')+f(X,Z,`rotateX(-90deg) translateZ(${Y/2}px)`,'g');
+  $('box').style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;}
+function calc(){const [A,B,Cc]=dims();const u='cm';
+  if(cube){const one=A*A;return {rows:[['g',`Jede der 6 Flächen: ${fmt(A)} · ${fmt(A)}`,`${fmt(one)} cm²`]],sum:`O = 6 · ${fmt(one)} cm² = ${fmt(6*one)} cm²`};}
+  return {rows:[['g',`2 · ${fmt(A)} · ${fmt(B)}`,`${fmt(2*A*B)} cm²`],['v',`2 · ${fmt(A)} · ${fmt(Cc)}`,`${fmt(2*A*Cc)} cm²`],['s',`2 · ${fmt(B)} · ${fmt(Cc)}`,`${fmt(2*B*Cc)} cm²`]],sum:`O = ${fmt(2*(A*B+A*Cc+B*Cc))} cm²`};}
+function render(){const [A,B,Cc]=dims();$('oa').textContent=fmt(a)+' cm';$('ob').textContent=fmt(b)+' cm';$('oc').textContent=fmt(c)+' cm';
+  $('sb').style.display=$('sc').style.display=cube?'none':'grid';$('ra').previousElementSibling.textContent=cube?'Kante a':'Länge a';
+  drawBox();drawNet($('net'),A,B,Cc,'cm',true);
+  const k=calc();$('calc').innerHTML=k.rows.map(([key,t,v])=>`<div class="row" style="background:${C[key][1]}"><span class="dot" style="background:${C[key][0]}"></span><span>${cube?'Würfel: alle Flächen gleich':C[key][2]}<br><span class="${shown?'':'hidden'}">${t}</span></span><b class="${shown?'':'hidden'}">${v}</b></div>`).join('')+`<div class="sum ${shown?'':'hidden'}">${k.sum}</div>`;
+  $('reveal').textContent=shown?'Rechnung verdecken':'Rechnung aufdecken';}
+$('mW').onclick=()=>{cube=true;$('mW').classList.add('on');$('mQ').classList.remove('on');shown=false;render();};
+$('mQ').onclick=()=>{cube=false;$('mQ').classList.add('on');$('mW').classList.remove('on');shown=false;render();};
+[['ra',v=>a=v],['rb',v=>b=v],['rc',v=>c=v]].forEach(([id,set])=>$(id).addEventListener('input',e=>{set(+e.target.value);shown=false;render();}));
+$('reveal').onclick=()=>{shown=!shown;render();};
+let drag=null;const st=$('stage');
+st.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,rx,ry];st.setPointerCapture(e.pointerId);});
+st.addEventListener('pointermove',e=>{if(!drag)return;ry=drag[3]+(e.clientX-drag[0])*.5;rx=Math.max(-80,Math.min(80,drag[2]-(e.clientY-drag[1])*.5));drawBox();});
+st.addEventListener('pointerup',()=>drag=null);
+// --- Üben
+const LV=[{n:'Stufe 1: Würfel'},{n:'Stufe 2: Quader'},{n:'Stufe 3: Kommazahlen & Einheiten'}];
+let lvl=0,unlocked=0,task=null,res=[],done=false;
+try{unlocked=+localStorage.getItem('ow_unlocked')||0;}catch(e){}
+const rnd=(m,n)=>m+Math.floor(Math.random()*(n-m+1));
+function make(){if(lvl===0){const A=rnd(2,12);return {cube:true,A,B:A,Cc:A,u:'cm',txt:`Ein Würfel hat die Kantenlänge <span class="big">a = ${A} cm</span>`};}
+  if(lvl===1){const A=rnd(2,10),B=rnd(2,9),Cc=rnd(1,8);return {cube:false,A,B,Cc,u:'cm',txt:`Ein Quader hat die Kantenlängen <span class="big">${A} cm · ${B} cm · ${Cc} cm</span>`};}
+  if(Math.random()<.5){const A=rnd(3,12)/2,B=rnd(2,8),Cc=rnd(2,10)/2;return {cube:false,A,B,Cc,u:'cm',txt:`Ein Quader hat die Kantenlängen <span class="big">${fmt(A)} cm · ${B} cm · ${fmt(Cc)} cm</span>`};}
+  const d=rnd(1,3),B=rnd(4,15),Cc=rnd(2,9);return {cube:false,A:d*10,B,Cc,u:'cm',txt:`Ein Quader ist <span class="big">${d} dm lang, ${B} cm breit und ${Cc} cm hoch.</span>Achtung: Rechne in cm um!`,dm:d};}
+function O(t){return 2*(t.A*t.B+t.A*t.Cc+t.B*t.Cc);}
+function newTask(){task=make();done=false;$('q').innerHTML=task.txt+'<br>Berechne den Oberflächeninhalt O.';$('unit').textContent='cm²';$('inp').value='';$('fb').className='fb';$('next').style.display='none';hi=null;drawNet($('tnet'),task.A,task.B,task.Cc,'cm',false);}
+function renderLv(){$('lv').innerHTML=LV.map((l,i)=>`<button data-i="${i}" class="${i===lvl?'on':''}" ${i>unlocked?'disabled':''}>${l.n}${i>unlocked?' (gesperrt)':''}</button>`).join('');
+  $('lv').querySelectorAll('button').forEach(bt=>bt.onclick=()=>{lvl=+bt.dataset.i;res=[];renderLv();renderProg();newTask();});}
+function renderProg(){let h='';for(let i=0;i<8;i++)h+=`<span class="${res[i]===true?'g':res[i]===false?'r':''}">${res[i]===true?'✓':res[i]===false?'✗':i+1}</span>`;$('prog').innerHTML=h;
+  const ok=res.filter(x=>x).length;$('pt').textContent=`${ok} von 8 richtig. Mit 6 richtigen Aufgaben schaltest du die nächste Stufe frei.`;}
+function diagnose(v,t){const ab=t.A*t.B,ac=t.A*t.Cc,bc=t.B*t.Cc,eq=x=>Math.abs(v-x)<1e-6;
+  if(eq(ab+ac+bc))return 'Du hast nur drei Flächen addiert. Jede Fläche gibt es zweimal – denk an die Partnerflächen im Netz!';
+  if(eq(t.A*t.B*t.Cc))return 'Das ist das Volumen (a · b · c). Gesucht ist aber die Fläche des ganzen Netzes.';
+  if(t.cube&&eq(4*t.A*t.A))return 'Ein Würfel hat 6 Flächen, nicht 4.';
+  if(t.cube&&eq(t.A*t.A))return 'Das ist nur eine Fläche. Der Würfel hat 6 davon.';
+  if(t.dm&&eq(2*((t.dm)*t.B+(t.dm)*t.Cc+t.B*t.Cc)))return 'Du hast mit dm und cm gemischt gerechnet. Rechne zuerst die Länge in cm um.';
+  return t.cube?'Beim Würfel sind alle 6 Flächen gleich: O = 6 · a · a.':'Schau dir das Netz an: Berechne jede Farbe einmal, nimm sie doppelt und addiere.';}
+$('form').addEventListener('submit',e=>{e.preventDefault();if(done)return;const v=parseFloat($('inp').value.replace(/\s/g,'').replace(',','.'));if(isNaN(v)){$('fb').className='fb no';$('fb').textContent='Gib eine Zahl ein.';return;}
+  const r=O(task),ok=Math.abs(v-r)<1e-6;done=true;res.push(ok);if(res.length>8)res=[ok];
+  $('fb').className='fb '+(ok?'ok':'no');$('fb').innerHTML=ok?`Richtig! O = ${fmt(r)} cm²`:`Noch nicht. ${diagnose(v,task)}<br>Richtig ist O = ${fmt(r)} cm².`;
+  $('next').style.display='inline-block';renderProg();
+  if(res.length===8){const n=res.filter(x=>x).length;if(n>=6&&lvl<2&&unlocked<=lvl){unlocked=lvl+1;try{localStorage.setItem('ow_unlocked',unlocked)}catch(e){}}
+    $('fb').innerHTML+=`<br><b>${n} von 8 richtig!</b> ${n>=6?(lvl<2?'Die nächste Stufe ist frei.':'Du bist ein Oberflächen-Profi!'):'Übe noch eine Runde auf dieser Stufe.'}`;renderLv();}});
+$('next').onclick=()=>{if(res.length>=8)res=[];renderProg();newTask();$('inp').focus();};
+const tab=(u)=>{$('vE').style.display=u?'none':'block';$('vU').style.display=u?'block':'none';$('tE').setAttribute('aria-selected',!u);$('tU').setAttribute('aria-selected',u);if(u&&!task){renderLv();renderProg();newTask();}};
+$('tE').onclick=()=>tab(false);$('tU').onclick=()=>tab(true);
+render();
+}
+</script>
+</body>
+</html>
