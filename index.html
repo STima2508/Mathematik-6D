@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mathe-Apps der 6D</title>
+<style>
+:root{--ink:#24262b;--soft:#5d6470;--line:#dcd6c8}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:18px/1.5 "Comic Sans MS","Chalkboard SE","Comic Neue",system-ui,sans-serif;
+ background:#fff;background-image:linear-gradient(#e3ebf2 1px,transparent 1px),linear-gradient(90deg,#e3ebf2 1px,transparent 1px);background-size:24px 24px}
+main{max-width:980px;margin:0 auto;padding:28px 18px 50px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:center}
+h1{font-size:clamp(32px,6vw,54px);margin:0;color:#c0392b;line-height:1.05}
+.hero p{font-size:20px;margin:10px 0 0}
+mark{background:#fff0a0;padding:0 4px}
+.hero img{width:100%;height:auto}
+.apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:26px}
+a.app{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:3px solid var(--line);border-radius:20px;padding:16px;min-height:150px}
+a.app:hover,a.app:focus-visible{border-color:var(--ink);outline:none}
+a.app img{width:100%;height:auto}
+a.app b{display:block;font-size:22px}
+a.app span{color:var(--soft);font-size:16px}
+.tag{display:inline-block;margin-top:8px;padding:2px 10px;border-radius:999px;background:#fde7e7;color:#8a2a2a;font-size:14px}
+footer{margin-top:34px;color:var(--soft);font-size:14px}
+@media(max-width:640px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{max-width:200px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <div>
+      <h1>Mathe-Apps der 6D</h1>
+      <p>Hallo, ich bin <mark>Dotti</mark>! Hier findest du unsere Lern-Apps. Tippe auf eine App und leg los.</p>
+    </div>
+    <img src="bilder/dotti_rucksack.png" alt="Dotti, der Dalmatiner, mit Rucksack">
+  </div>
+  <div class="apps">
+    <a class="app" href="packstation/">
+      <img src="bilder/dotti_geodreieck.png" alt="">
+      <div><b>Geschenke-Packstation</b><span>Berechne den Oberflächeninhalt von Quadern und Würfeln und pack 10 Geschenke ein.</span><div class="tag">Oberflächeninhalt</div></div>
+    </a>
+    <a class="app" href="oberflaechen-werkstatt/">
+      <img src="bilder/dotti_lupe.png" alt="">
+      <div><b>Oberflächen-Werkstatt</b><span>Verändere Würfel und Quader und sieh dir ihr Netz an. Dann übe in drei Stufen.</span><div class="tag">Oberflächeninhalt</div></div>
+    </a>
+  </div>
+  <footer>Die Apps speichern keine Daten im Internet. Dein Name bleibt nur auf deinem Gerät.</footer>
+</main>
+</body>
+</html>
